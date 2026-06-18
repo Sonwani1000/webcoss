@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ workshop.title }} - WebCos LMS{% endblock %}
+{% block page_title %}Workshop details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+        <div class="card card-custom p-4 bg-white mb-4">
+            <h1 class="display-6 fw-bold text-slate-900">{{ workshop.title }}</h1>
+            <p class="text-muted"><i class="fa-regular fa-clock me-1"></i> Scheduled on {{ workshop.starts_at|date:"d M Y, h:i A" }} ({{ workshop.duration_hours }} Hours)</p>
+            <hr>
+            
+            <h4 class="mt-4 mb-3">About this Workshop</h4>
+            <p class="text-secondary" style="line-height: 1.7;">{{ workshop.description|default:"No description has been added for this workshop." }}</p>
+            
+            <h4 class="mt-4 mb-3">Key Highlights</h4>
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-primary me-2"></i> Interactive Q&A session with the host</li>
+                <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-primary me-2"></i> Certificate of attendance (console email-sent)</li>
+                <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-primary me-2"></i> Downloadable resource pack and code repository</li>
+            </ul>
+        </div>
+
+        <!-- Admin & HR management tools -->
+        {% if user.role == 'ADMIN' or user.role == 'HR' %}
+            <div class="card card-custom p-4 bg-white mb-4">
+                <h4 class="mb-3"><i class="fa-solid fa-users-gear text-primary me-2"></i> Registrations & Attendance (Admin/HR Only)</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Attendance Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in registrations %}
+                                <tr>
+                                    <td>{{ reg.user.first_name }} {{ reg.user.last_name|default:"" }} ({{ reg.user.username }})</td>
+                                    <td>{{ reg.user.email }}</td>
+                                    <td>
+                                        {% if reg.attended %}
+                                            <span class="badge bg-success">Attended</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Registered</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form action="{% url 'hr_workshop_certificate' reg.id %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            {% if not reg.attended %}
+                                                <button type="submit" name="action" value="mark_present" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-check me-1"></i> Mark Present & Send Cert</button>
+                                            {% else %}
+                                                <button type="submit" name="action" value="mark_absent" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-xmark me-1"></i> Mark Absent</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No participants have registered for this workshop yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: RSVP Actions -->
+    <div class="col-lg-4">
+        <div class="card card-custom p-4 bg-white mb-4">
+            <h4 class="mb-3">RSVP Status</h4>
+            <div class="d-flex flex-column gap-3 mb-4">
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Availability:</span>
+                    {% if workshop.is_open %}
+                        <span class="text-success fw-bold">Open for Registration</span>
+                    {% else %}
+                        <span class="text-danger fw-bold">Registration Closed</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Seats Left:</span>
+                    <span class="fw-bold">{{ workshop.seats }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Duration:</span>
+                    <span class="fw-bold">{{ workshop.duration_hours }} Hours</span>
+                </div>
+            </div>
+            
+            {% if user.is_authenticated %}
+                {% if is_registered %}
+                    <div class="alert alert-success text-center mb-0" style="border-radius: 12px;">
+                        <i class="fa-solid fa-circle-check me-2"></i> You are registered!
+                    </div>
+                {% elif user.role == 'WORKSHOP' or user.role == 'STUDENT' %}
+                    {% if workshop.is_open and workshop.seats > 0 %}
+                        <a href="{% url 'register_workshop' workshop.id %}" class="btn btn-primary btn-custom w-100"><i class="fa-solid fa-circle-plus me-2"></i> Register Now</a>
+                    {% else %}
+                        <button class="btn btn-secondary btn-custom w-100" disabled>Fully Booked / Closed</button>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted small mb-0 text-center">Log in as a student or participant to register.</p>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'workshop_login' %}" class="btn btn-primary btn-custom w-100 mb-2"><i class="fa-solid fa-right-to-bracket me-2"></i> Login to Register</a>
+                <a href="{% url 'workshop_register' %}" class="btn btn-outline-primary btn-custom w-100">Sign Up First</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

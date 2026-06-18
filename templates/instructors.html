@@ -1,0 +1,502 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Instructors - WebCos LMS{% endblock %}
+{% block page_title %}Instructor Panel{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --grad-start: #0f172a;
+        --grad-end:   #1e3a8a;
+        --accent:     #3b82f6;
+        --accent-glow: rgba(59,130,246,0.25);
+        --card-bg:    #ffffff;
+        --badge-bg:   #eff6ff;
+        --badge-txt:  #1d4ed8;
+        --text-muted: #64748b;
+    }
+
+    /* ── hero banner ── */
+    .instr-hero {
+        background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%);
+        border-radius: 20px;
+        padding: 64px 48px;
+        margin-bottom: 48px;
+        position: relative;
+        overflow: hidden;
+    }
+    .instr-hero::before {
+        content: '';
+        position: absolute;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(59,130,246,.18) 0%, transparent 70%);
+        top: -150px; right: -100px;
+        border-radius: 50%;
+    }
+    .instr-hero::after {
+        content: '';
+        position: absolute;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(99,102,241,.15) 0%, transparent 70%);
+        bottom: -80px; left: 40px;
+        border-radius: 50%;
+    }
+    .instr-hero h1 { font-size: 2.6rem; font-weight: 800; color: #fff; }
+    .instr-hero p  { font-size: 1.1rem; color: rgba(255,255,255,.75); max-width: 560px; }
+    .stat-chip {
+        background: rgba(255,255,255,.1);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 50px;
+        padding: 8px 22px;
+        color: #fff;
+        font-size: .9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(4px);
+    }
+
+    /* ── filter bar ── */
+    .filter-bar {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px 28px;
+        margin-bottom: 36px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .filter-chip {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 50px;
+        padding: 6px 18px;
+        font-size: .85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        color: var(--text-muted);
+        background: transparent;
+    }
+    .filter-chip:hover,
+    .filter-chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+
+    /* ── instructor card ── */
+    .instr-card {
+        background: var(--card-bg);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        transition: transform .3s ease, box-shadow .3s ease;
+        border: 1px solid #f1f5f9;
+        height: 100%;
+    }
+    .instr-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 50px rgba(59,130,246,.15);
+    }
+
+    /* coloured top strip */
+    .card-header-strip {
+        height: 6px;
+        background: linear-gradient(90deg, #3b82f6, #6366f1);
+    }
+    .instr-card .card-body { padding: 28px 24px 24px; }
+
+    /* avatar */
+    .avatar-wrap {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 16px;
+    }
+    .avatar-wrap img {
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    }
+    .avatar-initials {
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.2rem; font-weight: 700; color: #fff;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    }
+    .verified-badge {
+        position: absolute;
+        bottom: 4px; right: 4px;
+        background: #22c55e;
+        border-radius: 50%;
+        width: 22px; height: 22px;
+        display: flex; align-items: center; justify-content: center;
+        border: 2px solid #fff;
+    }
+    .verified-badge i { color: #fff; font-size: .65rem; }
+
+    .instr-name {
+        font-size: 1.15rem; font-weight: 700;
+        color: #0f172a; margin-bottom: 4px;
+    }
+    .instr-title {
+        font-size: .85rem; color: var(--accent); font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    /* skill chips */
+    .skill-chip {
+        display: inline-block;
+        background: var(--badge-bg);
+        color: var(--badge-txt);
+        border-radius: 50px;
+        padding: 3px 12px;
+        font-size: .75rem;
+        font-weight: 600;
+        margin: 2px;
+    }
+
+    .instr-bio {
+        font-size: .85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin: 12px 0 16px;
+        min-height: 52px;
+    }
+
+    /* social icons */
+    .social-row { display: flex; gap: 10px; margin-top: 16px; }
+    .social-row a {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--text-muted);
+        transition: all .2s;
+        text-decoration: none;
+    }
+    .social-row a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* contact button */
+    .btn-view-profile {
+        width: 100%;
+        border-radius: 12px;
+        padding: 10px;
+        font-weight: 600;
+        font-size: .9rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        color: #fff;
+        border: none;
+        transition: opacity .2s;
+        margin-top: 16px;
+        text-align: center;
+        display: block;
+        text-decoration: none;
+    }
+    .btn-view-profile:hover { opacity: .88; color: #fff; }
+
+    /* empty state */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-muted);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 16px; color: #e2e8f0; }
+
+    /* section heading */
+    .section-label {
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+    .section-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    /* search box */
+    .search-box {
+        flex: 1 1 260px;
+        max-width: 340px;
+        position: relative;
+    }
+    .search-box input {
+        border-radius: 50px;
+        border: 1.5px solid #e2e8f0;
+        padding: 8px 20px 8px 44px;
+        font-size: .9rem;
+        width: 100%;
+        outline: none;
+        transition: border-color .2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box .search-icon {
+        position: absolute; left: 16px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+    }
+
+    /* animate in */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0);    }
+    }
+    .instr-col { animation: fadeUp .4s ease both; }
+    .instr-col:nth-child(1) { animation-delay: .05s; }
+    .instr-col:nth-child(2) { animation-delay: .10s; }
+    .instr-col:nth-child(3) { animation-delay: .15s; }
+    .instr-col:nth-child(4) { animation-delay: .20s; }
+    .instr-col:nth-child(5) { animation-delay: .25s; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Banner ── -->
+<div class="instr-hero">
+    <div class="position-relative" style="z-index:1;">
+        <p class="section-label" style="color:rgba(255,255,255,.6); margin-bottom:12px;">
+            <i class="fa-solid fa-star me-1"></i> WebCos Software Solutions
+        </p>
+        <h1>Meet Our Expert Instructors</h1>
+        <p class="mb-4">
+            Learn from industry-active professionals who bring real-world experience to every
+            session. Each instructor is carefully selected for expertise, mentorship skills,
+            and passion for student growth.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+            <span class="stat-chip"><i class="fa-solid fa-users"></i> {{ instructors|length }}+ Expert Mentors</span>
+            <span class="stat-chip"><i class="fa-solid fa-laptop-code"></i> Industry-Certified Trainers</span>
+            <span class="stat-chip"><i class="fa-solid fa-certificate"></i> Verified Professionals</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Filter / Search Bar ── -->
+<div class="filter-bar">
+    <div class="search-box">
+        <i class="fa-solid fa-search search-icon"></i>
+        <input type="text" id="instrSearch" placeholder="Search instructors or skills…" oninput="filterInstructors()">
+    </div>
+    <div class="d-flex flex-wrap gap-2 ms-auto" id="filterChips">
+        <button class="filter-chip active" onclick="setFilter(this,'all')">All</button>
+        <button class="filter-chip" onclick="setFilter(this,'python')">Python</button>
+        <button class="filter-chip" onclick="setFilter(this,'django')">Django</button>
+        <button class="filter-chip" onclick="setFilter(this,'mern')">MERN</button>
+        <button class="filter-chip" onclick="setFilter(this,'data science')">Data Science</button>
+        <button class="filter-chip" onclick="setFilter(this,'cyber security')">Cyber Security</button>
+        <button class="filter-chip" onclick="setFilter(this,'ai')">AI / GenAI</button>
+    </div>
+</div>
+
+<!-- ── Section heading ── -->
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <div class="section-label">Our Team</div>
+        <div class="section-title">All Instructors</div>
+    </div>
+    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill" style="font-size:.9rem;">
+        <i class="fa-solid fa-chalkboard-user me-1"></i>
+        <span id="instrCount">{{ instructors|length }}</span> Instructors
+    </span>
+</div>
+
+<!-- ── Instructor Grid ── -->
+<div class="row g-4" id="instrGrid">
+    {% for instructor in instructors %}
+    <div class="col-xl-4 col-lg-6 col-md-6 instr-col"
+         data-name="{{ instructor.name|lower }}"
+         data-skills="{{ instructor.skills|lower }}"
+         data-designation="{{ instructor.designation|lower }}">
+        <div class="instr-card">
+            <div class="card-header-strip"></div>
+            <div class="card-body text-center">
+
+                <!-- Avatar -->
+                <div class="avatar-wrap mx-auto">
+                    {% if instructor.photo %}
+                        <img src="{{ instructor.photo.url }}" alt="{{ instructor.name }}">
+                    {% else %}
+                        <div class="avatar-initials mx-auto">
+                            {{ instructor.name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="verified-badge">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                </div>
+
+                <!-- Name & title -->
+                <div class="instr-name">{{ instructor.name }}</div>
+                <div class="instr-title">{{ instructor.designation|default:"Senior Instructor" }}</div>
+
+                <!-- Skill chips - show each word as chip using CSS word splitting -->
+                <div class="mb-1" id="skills-{{ forloop.counter }}">
+                    {% for skill in instructor.skills.split %}
+                        <span class="skill-chip">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+
+                <!-- Bio -->
+                {% if instructor.bio %}
+                    <p class="instr-bio">{{ instructor.bio|truncatewords:25 }}</p>
+                {% else %}
+                    <p class="instr-bio text-muted">
+                        Experienced professional dedicated to student growth and real-world skill building.
+                    </p>
+                {% endif %}
+
+                <!-- Stats row -->
+                {% with course_count=instructor.courses.count %}
+                {% if course_count %}
+                <div class="d-flex justify-content-center gap-4 mb-2">
+                    <div class="text-center">
+                        <div class="fw-bold text-primary" style="font-size:1.1rem;">{{ course_count }}</div>
+                        <div style="font-size:.75rem; color:#94a3b8;">Course{{ course_count|pluralize }}</div>
+                    </div>
+                    <div style="width:1px; background:#e2e8f0;"></div>
+                    <div class="text-center">
+                        <div class="fw-bold text-success" style="font-size:1.1rem;">Active</div>
+                        <div style="font-size:.75rem; color:#94a3b8;">Status</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Social links -->
+                <div class="social-row justify-content-center">
+                    {% if instructor.linkedin %}
+                        <a href="{{ instructor.linkedin }}" target="_blank" title="LinkedIn">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                    {% endif %}
+                    {% if instructor.github %}
+                        <a href="{{ instructor.github }}" target="_blank" title="GitHub">
+                            <i class="fa-brands fa-github"></i>
+                        </a>
+                    {% endif %}
+                    {% if instructor.twitter %}
+                        <a href="{{ instructor.twitter }}" target="_blank" title="Twitter / X">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                    {% endif %}
+                    {% if not instructor.linkedin and not instructor.github and not instructor.twitter %}
+                        <span class="text-muted small"><i class="fa-solid fa-envelope me-1"></i>Contact via Portal</span>
+                    {% endif %}
+                </div>
+
+                <!-- CTA -->
+                <a href="{% url 'course_list' %}" class="btn-view-profile">
+                    <i class="fa-solid fa-book-open me-2"></i>View Courses
+                </a>
+
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <!-- Empty state – but we show static cards for the 5 real instructors below if DB is empty -->
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="fa-solid fa-chalkboard-user d-block"></i>
+            <h5 class="mt-3">No Instructors Found</h5>
+            <p class="text-muted">Instructor profiles will appear here once added by the admin.</p>
+            {% if user.is_authenticated and user.is_superuser %}
+                <a href="/admin/" class="btn btn-primary rounded-pill px-4 mt-2">Go to Admin Panel</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ── Static showcase cards (always visible – your 5 real instructors) ── -->
+{% if not instructors %}
+<div class="mt-2 mb-2">
+    <div class="alert alert-info rounded-3 d-flex align-items-center gap-3">
+        <i class="fa-solid fa-circle-info fa-lg"></i>
+        <span>These are the real WebCos instructors. Add them via <a href="/admin/" class="fw-bold">Admin Panel</a> → Instructor Profiles to make the cards dynamic.</span>
+    </div>
+</div>
+<div class="row g-4 mt-1" id="staticGrid">
+    {% include "instructors_static.html" %}
+</div>
+{% endif %}
+
+<!-- ── No-results message (shown by JS) ── -->
+<div id="noResults" class="empty-state d-none">
+    <i class="fa-solid fa-magnifying-glass d-block" style="font-size:2.5rem;"></i>
+    <h5 class="mt-3">No instructors match your search</h5>
+    <p class="text-muted">Try a different keyword or filter.</p>
+</div>
+
+<!-- ── Join as Instructor CTA ── -->
+<div class="card-custom mt-5 p-5 text-center" style="background:linear-gradient(135deg,#f8faff 0%,#eff6ff 100%); border:1px solid #dbeafe;">
+    <i class="fa-solid fa-chalkboard-user fa-3x text-primary mb-3"></i>
+    <h3 class="fw-bold mb-2">Want to Teach with WebCos?</h3>
+    <p class="text-muted mb-4 mx-auto" style="max-width:500px;">
+        Share your expertise and help students build career-ready skills. 
+        Join our growing team of mentors and make an impact.
+    </p>
+    <a href="{% url 'contact' %}" class="btn btn-primary btn-custom rounded-pill px-5 me-3">
+        <i class="fa-solid fa-paper-plane me-2"></i>Apply to Teach
+    </a>
+    <a href="{% url 'course_list' %}" class="btn btn-outline-secondary btn-custom rounded-pill px-5">
+        <i class="fa-solid fa-book-open me-2"></i>Browse Courses
+    </a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let activeFilter = 'all';
+
+    function setFilter(btn, keyword) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = keyword;
+        applyFilter();
+    }
+
+    function filterInstructors() {
+        applyFilter();
+    }
+
+    function applyFilter() {
+        const query   = document.getElementById('instrSearch').value.toLowerCase();
+        const cols    = document.querySelectorAll('#instrGrid .instr-col');
+        let   visible = 0;
+
+        cols.forEach(col => {
+            const name       = col.dataset.name       || '';
+            const skills     = col.dataset.skills     || '';
+            const designation= col.dataset.designation|| '';
+            const haystack   = name + ' ' + skills + ' ' + designation;
+
+            const matchSearch = query === '' || haystack.includes(query);
+            const matchFilter = activeFilter === 'all' || haystack.includes(activeFilter);
+
+            if (matchSearch && matchFilter) {
+                col.style.display = '';
+                visible++;
+            } else {
+                col.style.display = 'none';
+            }
+        });
+
+        document.getElementById('instrCount').textContent = visible;
+        document.getElementById('noResults').classList.toggle('d-none', visible > 0);
+    }
+</script>
+{% endblock %}

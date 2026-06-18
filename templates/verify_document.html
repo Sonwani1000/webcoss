@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block title %}Certificate Verification - WebCos LMS{% endblock %}
+{% block page_title %}Certificate Verification{% endblock %}
+
+{% block extra_head %}
+<style>
+    .verify-shell {
+        max-width: 980px;
+        margin: 0 auto;
+    }
+    .verify-panel {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+    .verify-top {
+        background: #0f172a;
+        color: #fff;
+        padding: 28px;
+    }
+    .verify-logo {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #0d6efd;
+    }
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    .status-pill.ok {
+        background: #dcfce7;
+        color: #166534;
+    }
+    .status-pill.bad {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .detail-box {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 14px;
+    }
+    .detail-label {
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+    .detail-value {
+        color: #0f172a;
+        font-weight: 700;
+    }
+    @media (max-width: 640px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-shell">
+    <div class="verify-panel">
+        {% if found %}
+            <div class="verify-top d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="verify-logo">
+                        <i class="fa-solid fa-shield-halved fa-2x"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-1">WebCos Software Solutions</h2>
+                        <div class="text-white-50">Digital certificate verification portal</div>
+                    </div>
+                </div>
+                <span class="status-pill ok">
+                    <i class="fa-solid fa-circle-check"></i> Verified
+                </span>
+            </div>
+
+            {% if is_student_verification %}
+                <div class="p-4 p-md-5">
+                    <div class="d-flex justify-content-between gap-3 flex-wrap mb-4">
+                        <div>
+                            <div class="status-pill ok mb-3">
+                                <i class="fa-solid fa-certificate"></i> Verified Certificate
+                            </div>
+                            <h3 class="mb-1">{{ student_name }}</h3>
+                            <div class="text-muted">Digital verification badge: <span class="font-monospace">{{ verification.verification_id }}</span></div>
+                        </div>
+                        {% if qr_code_url %}
+                            <a href="{{ qr_code_url }}" class="btn btn-outline-dark btn-sm rounded-pill align-self-start" download>
+                                <i class="fa-solid fa-qrcode me-1"></i> Download QR
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="detail-grid mb-4">
+                        <div class="detail-box">
+                            <div class="detail-label">Student Name</div>
+                            <div class="detail-value">{{ student_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Student ID</div>
+                            <div class="detail-value">{{ student_id }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Internship/Course Name</div>
+                            <div class="detail-value">{{ course_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Department/Domain</div>
+                            <div class="detail-value">{{ department_domain }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Organization Name</div>
+                            <div class="detail-value">{{ organization_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Internship Duration</div>
+                            <div class="detail-value">{{ internship_duration }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Completion Date</div>
+                            <div class="detail-value">{{ completion_date|date:"d M Y"|default:"-" }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Verification Date & Time</div>
+                            <div class="detail-value">{{ verification_timestamp|date:"d M Y, h:i A" }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">QR Generation Date</div>
+                            <div class="detail-value">{{ verification.generated_at|date:"d M Y, h:i A"|default:"-" }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">QR Status</div>
+                            <div class="detail-value text-success">{{ verification.get_status_display }}</div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-certificate text-primary me-2"></i> Certificate Information</h5>
+                    <div class="list-group mb-4">
+                        {% for doc in documents %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                                <div>
+                                    <div class="fw-bold">{{ doc.document_type.name }}</div>
+                                    <small class="text-muted">{{ doc.title }}</small>
+                                </div>
+                                <a href="{% url 'download_student_verification_document' verification.verification_token doc.id %}" class="btn btn-primary btn-sm rounded-pill">
+                                    <i class="fa-solid fa-download me-1"></i> Download
+                                </a>
+                            </div>
+                        {% empty %}
+                            <div class="alert alert-secondary mb-0">No certificates have been approved for download yet.</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="border-top pt-3 text-center text-muted small">
+                        This document has been digitally verified by the organization.
+                    </div>
+                </div>
+            {% elif is_verification_record %}
+                <div class="p-4 p-md-5">
+                    <div class="d-flex justify-content-between gap-3 flex-wrap mb-4">
+                        <div>
+                            <h3 class="mb-1">{{ student_name }}</h3>
+                            <div class="text-muted">Internship verification ID: <span class="font-monospace">{{ verification.verification_id }}</span></div>
+                        </div>
+                        {% if qr_code_url %}
+                            <a href="{{ qr_code_url }}" class="btn btn-outline-dark btn-sm rounded-pill align-self-start" download>
+                                <i class="fa-solid fa-qrcode me-1"></i> Download QR
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="detail-grid mb-4">
+                        <div class="detail-box">
+                            <div class="detail-label">Student Name</div>
+                            <div class="detail-value">{{ student_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Internship ID</div>
+                            <div class="detail-value">{{ internship_id }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Internship Domain</div>
+                            <div class="detail-value">{{ internship_domain }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Organization Name</div>
+                            <div class="detail-value">{{ organization_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Internship Duration</div>
+                            <div class="detail-value">{{ internship_duration }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Completion Date</div>
+                            <div class="detail-value">{{ completion_date|date:"d M Y"|default:"-" }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Verification Status</div>
+                            <div class="detail-value text-success">{{ verification_status }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Verification Timestamp</div>
+                            <div class="detail-value">{{ verification_timestamp|date:"d M Y, h:i A" }}</div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-certificate text-primary me-2"></i> Certificates</h5>
+                    {% if downloads_enabled %}
+                        <div class="list-group mb-4">
+                            {% for doc in documents %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                                    <div>
+                                        <div class="fw-bold">{{ doc.document_type.name }}</div>
+                                        <small class="text-muted">{{ doc.title }}</small>
+                                    </div>
+                                    <a href="{% url 'download_verification_document' verification.verification_token doc.id %}" class="btn btn-primary btn-sm rounded-pill">
+                                        <i class="fa-solid fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            {% empty %}
+                                <div class="alert alert-secondary mb-0">No certificates have been published for download yet.</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">Certificate downloads are currently disabled by HR/Admin.</div>
+                    {% endif %}
+
+                    <div class="border-top pt-3 text-center text-muted small">
+                        This certificate has been digitally verified by the organization.
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-4 p-md-5">
+                    <h3 class="mb-3">{{ title }}</h3>
+                    <div class="detail-grid mb-4">
+                        <div class="detail-box">
+                            <div class="detail-label">Recipient Name</div>
+                            <div class="detail-value">{{ student_name }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Document Type</div>
+                            <div class="detail-value">{{ doc_type }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Issue Date</div>
+                            <div class="detail-value">{{ issued_date|date:"d M Y" }}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Verification ID</div>
+                            <div class="detail-value font-monospace">{{ verification_id }}</div>
+                        </div>
+                    </div>
+                    <div class="border-top pt-3 text-center text-muted small">
+                        This certificate has been digitally verified by the organization.
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="verify-top d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="verify-logo">
+                        <i class="fa-solid fa-triangle-exclamation fa-2x text-danger"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-1">Verification Failed</h2>
+                        <div class="text-white-50">This QR Code is invalid or has been revoked.</div>
+                    </div>
+                </div>
+                <span class="status-pill bad">
+                    <i class="fa-solid fa-circle-xmark"></i> Not Verified
+                </span>
+            </div>
+            <div class="p-4 p-md-5 text-center">
+                <div class="alert alert-danger mb-4">
+                    {{ message|default:"This QR Code is invalid or has been revoked. Please contact the organization for assistance." }}
+                </div>
+                <div class="text-muted small mb-4">Verification timestamp: {{ verification_timestamp|date:"d M Y, h:i A" }}</div>
+                <a href="{% url 'home' %}" class="btn btn-primary rounded-pill px-4">
+                    <i class="fa-solid fa-house me-1"></i> Home
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

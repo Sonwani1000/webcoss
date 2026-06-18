@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Workshop Registration - WebCos LMS{% endblock %}
+{% block page_title %}Workshop Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card card-custom p-4 bg-white shadow-sm">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-user-plus fa-3x text-success mb-2"></i>
+                <h2>Workshop Signup</h2>
+                <p class="text-muted">Create a participant account to RSVP for upcoming bootcamps</p>
+            </div>
+
+            <form method="post" action="{% url 'workshop_register' %}">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-success btn-custom text-white w-100 mt-2">Create Participant Account</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p class="text-secondary small">Already have a participant account? <a href="{% url 'workshop_login' %}" class="fw-bold text-success">Sign In here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

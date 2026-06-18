@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}Team Dashboard - WebCos LMS{% endblock %}
+{% block page_title %}Team Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    .team-stat-card {
+        border: none;
+        border-radius: 16px;
+        padding: 24px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .team-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+    .team-stat-card::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -20%;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+    }
+    .team-stat-card .stat-number {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .team-stat-card .stat-label {
+        opacity: 0.85;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .bg-gradient-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .bg-gradient-teal { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+    .bg-gradient-orange { background: linear-gradient(135deg, #ea580c, #f97316); }
+    .bg-gradient-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+
+    .team-section-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: #0f172a;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .team-section-title .icon-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .recent-doc-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f8fafc;
+        margin-bottom: 8px;
+        transition: background 0.2s;
+    }
+    .recent-doc-item:hover {
+        background: #f1f5f9;
+    }
+    .recent-doc-item .doc-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .recent-doc-item .doc-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .recent-doc-item .doc-info h6 {
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .recent-doc-item .doc-info small {
+        color: #94a3b8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="card card-custom p-4 mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0d6efd 100%); border: none;">
+    <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.15);">
+            <i class="fa-solid fa-people-group fa-xl text-white"></i>
+        </div>
+        <div>
+            <h3 class="text-white mb-0" style="font-family: 'Outfit', sans-serif; font-weight: 700;">Welcome, {{ user.first_name|default:user.username }}!</h3>
+            <p class="text-white-50 mb-0">Team Member Dashboard &mdash; View-only access to organizational data</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="team-stat-card bg-gradient-blue">
+            <div class="stat-number">{{ students_count }}</div>
+            <div class="stat-label mt-1">Students</div>
+            <i class="fa-solid fa-user-graduate position-absolute" style="right: 16px; bottom: 16px; font-size: 1.8rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="team-stat-card bg-gradient-purple">
+            <div class="stat-number">{{ instructors|length }}</div>
+            <div class="stat-label mt-1">Instructors</div>
+            <i class="fa-solid fa-chalkboard-user position-absolute" style="right: 16px; bottom: 16px; font-size: 1.8rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="team-stat-card bg-gradient-teal">
+            <div class="stat-number">{{ courses|length }}</div>
+            <div class="stat-label mt-1">Courses</div>
+            <i class="fa-solid fa-book-open position-absolute" style="right: 16px; bottom: 16px; font-size: 1.8rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="team-stat-card bg-gradient-orange">
+            <div class="stat-number">{{ workshops|length }}</div>
+            <div class="stat-label mt-1">Workshops</div>
+            <i class="fa-solid fa-circle-play position-absolute" style="right: 16px; bottom: 16px; font-size: 1.8rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Certificates -->
+    <div class="col-lg-6">
+        <div class="card card-custom p-4">
+            <div class="team-section-title">
+                <span class="icon-dot" style="background: #f59e0b;"></span>
+                Recent Certificates
+            </div>
+            {% for cert in recent_certs %}
+                <div class="recent-doc-item">
+                    <div class="doc-icon bg-warning-subtle text-warning">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <div class="doc-info">
+                        <h6>{{ cert.name }}</h6>
+                        <small>{{ cert.student.first_name }} {{ cert.student.last_name }} &middot; {{ cert.uploaded_at|date:"d M Y" }}</small>
+                    </div>
+                    <span class="badge bg-light text-dark border">Student QR only</span>
+                </div>
+            {% empty %}
+                <div class="text-center text-muted py-4">
+                    <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+                    No certificates uploaded yet.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Internship Letters -->
+    <div class="col-lg-6">
+        <div class="card card-custom p-4">
+            <div class="team-section-title">
+                <span class="icon-dot" style="background: #10b981;"></span>
+                Recent Internship Documents
+            </div>
+            {% for letter in recent_letters %}
+                <div class="recent-doc-item">
+                    <div class="doc-icon bg-success-subtle text-success">
+                        <i class="fa-solid fa-file-contract"></i>
+                    </div>
+                    <div class="doc-info">
+                        <h6>{{ letter.title }}</h6>
+                        <small>{{ letter.student.first_name }} {{ letter.student.last_name }} &middot; {{ letter.get_document_type_display }} &middot; {{ letter.uploaded_at|date:"d M Y" }}</small>
+                    </div>
+                    <span class="badge bg-light text-dark border">Student QR only</span>
+                </div>
+            {% empty %}
+                <div class="text-center text-muted py-4">
+                    <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+                    No internship documents uploaded yet.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Courses & Instructors Overview -->
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card card-custom p-4">
+            <div class="team-section-title">
+                <span class="icon-dot" style="background: #0d9488;"></span>
+                All Courses
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Course</th>
+                            <th>Category</th>
+                            <th>Instructor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td class="fw-medium">{{ course.title }}</td>
+                                <td><span class="badge bg-primary-subtle text-primary">{{ course.get_category_display }}</span></td>
+                                <td class="text-secondary">{{ course.instructor.name|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No courses yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-custom p-4">
+            <div class="team-section-title">
+                <span class="icon-dot" style="background: #7c3aed;"></span>
+                Instructors
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Designation</th>
+                            <th>Courses</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for instr in instructors %}
+                            <tr>
+                                <td class="fw-medium">{{ instr.name }}</td>
+                                <td class="text-secondary">{{ instr.designation|default:"—" }}</td>
+                                <td><span class="badge bg-secondary">{{ instr.courses.count }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No instructors yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

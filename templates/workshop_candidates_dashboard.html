@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Workshop Candidates - WebCos LMS{% endblock %}
+{% block page_title %}Workshop Candidates Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">All Workshop Candidates</h4>
+        <div class="text-muted small">{{ workshop_candidates.count }} candidates &middot; {{ workshop_registrations.count }} workshop registrations</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'workshops_dashboard' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-circle-play me-1"></i> Workshops
+        </a>
+        <a href="{% url 'hr_dashboard' %}?tab=workshops&action=add_workshop" class="btn btn-primary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-plus me-1"></i> Add Workshop
+        </a>
+        <a href="{% url 'hr_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> HR Panel
+        </a>
+    </div>
+</div>
+
+<div class="card card-custom bg-white p-4 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Candidate</th>
+                    <th>Contact</th>
+                    <th>Registered Workshops</th>
+                    <th>Attendance</th>
+                    <th>Documents</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidate in workshop_candidates %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ candidate.get_full_name|default:candidate.username }}</div>
+                            <small class="text-secondary">@{{ candidate.username }}</small>
+                        </td>
+                        <td>
+                            <div>{{ candidate.email|default:"-" }}</div>
+                            <small class="text-secondary">{{ candidate.profile.phone|default:"No phone" }}</small>
+                        </td>
+                        <td style="min-width: 260px;">
+                            {% for reg in candidate.workshop_regs.all %}
+                                <div class="mb-2">
+                                    <div class="fw-semibold">{{ reg.workshop.title }}</div>
+                                    <small class="text-secondary">
+                                        {{ reg.workshop.starts_at|date:"d M Y, h:i A" }} &middot;
+                                        {{ reg.workshop.duration_hours }} hour{{ reg.workshop.duration_hours|pluralize }}
+                                    </small>
+                                </div>
+                            {% empty %}
+                                <span class="text-muted small">No workshop registration found</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% for reg in candidate.workshop_regs.all %}
+                                <div class="mb-2">
+                                    {% if reg.attended %}
+                                        <span class="badge bg-success">Present</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <span class="text-muted small">-</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <div class="mb-2">
+                                <span class="badge bg-primary">{{ candidate.certificates.count }}</span>
+                                <span class="small text-secondary">Certificates</span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge bg-info text-dark">{{ candidate.internship_letters.count }}</span>
+                                <span class="small text-secondary">Letters / Offers</span>
+                            </div>
+                            {% for reg in candidate.workshop_regs.all %}
+                                <div class="mb-2">
+                                    {% if reg.certificate_file %}
+                                        <a href="{{ reg.certificate_file.url }}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill">
+                                            <i class="fa-solid fa-file-arrow-down me-1"></i> Download
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">Not uploaded</span>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <span class="text-muted small">-</span>
+                            {% endfor %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
+                                <a href="{% url 'hr_dashboard' %}?tab=workshop_candidates&action=upload_candidate_docs&id={{ candidate.id }}" class="btn btn-outline-primary btn-sm rounded-pill">
+                                    <i class="fa-solid fa-paper-plane me-1"></i> Send Docs
+                                </a>
+                                {% for reg in candidate.workshop_regs.all %}
+                                    <a href="{% url 'hr_dashboard' %}?tab=workshop_candidates&action=upload_workshop_certificate&id={{ reg.id }}" class="btn btn-outline-success btn-sm rounded-pill">
+                                        <i class="fa-solid fa-file-arrow-up me-1"></i> Upload & Email
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No workshop candidates found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

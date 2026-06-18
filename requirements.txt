@@ -1,0 +1,7 @@
+Django==5.2.12
+python-dotenv==1.0.1
+gunicorn==21.2.0
+whitenoise==6.6.0
+django-cors-headers==4.3.1
+qrcode==7.4.2
+Pillow==10.2.0

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Workshop Participant Dashboard - WebCos LMS{% endblock %}
+{% block page_title %}Workshop Participant Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Left Column: Registered Workshops -->
+    <div class="col-lg-8">
+        
+        <div class="card card-custom p-4 bg-white mb-4 shadow-sm border-start border-success border-4">
+            <h2 class="mb-1">Hello, {{ user.first_name }}</h2>
+            <p class="text-secondary mb-0">Welcome to your Workshop Participant Portal. Here you can track workshops you registered for and download certificates of attendance.</p>
+        </div>
+
+        <!-- Registered Workshops -->
+        <div class="card card-custom p-4 bg-white mb-4 shadow-sm">
+            <h4 class="mb-3"><i class="fa-solid fa-laptop-code text-success me-2"></i> My Registered Workshops</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Workshop Title</th>
+                            <th>Date / Time</th>
+                            <th>Status</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ reg.workshop.title }}</div>
+                                </td>
+                                <td>
+                                    <small class="text-secondary">{{ reg.workshop.starts_at|date:"d M Y, h:i A" }}</small>
+                                </td>
+                                <td>
+                                    {% if reg.workshop.is_open %}
+                                        <span class="badge bg-success">Active / Upcoming</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if reg.attended %}
+                                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i> Attended</span>
+                                    {% else %}
+                                        <span class="badge bg-warning"><i class="fa-solid fa-clock me-1"></i> Absent / Registered</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">You have not registered for any workshops yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Workshop Certificates -->
+        <div class="card card-custom p-4 bg-white shadow-sm">
+            <h4 class="mb-3"><i class="fa-solid fa-certificate text-warning me-2"></i> Workshop Certificates</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Workshop</th>
+                            <th>Certificate file</th>
+                            <th class="text-end">Download</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                            {% if reg.attended and reg.certificate_file %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold"><i class="fa-solid fa-file-pdf text-danger me-2"></i> Certificate for {{ reg.workshop.title }}</div>
+                                    </td>
+                                    <td><small class="text-secondary">Verified Attendance Certificate</small></td>
+                                    <td class="text-end">
+                                        <a href="{{ reg.certificate_file.url }}" class="btn btn-outline-success btn-sm rounded-circle" download><i class="fa-solid fa-download"></i></a>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">No certificates available yet. Attendance certificates are generated automatically upon marking presence.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Sidebar info -->
+    <div class="col-lg-4">
+        <div class="card card-custom p-4 bg-white shadow-sm mb-4">
+            <h4 class="mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i> Portal Access</h4>
+            <p class="text-secondary small mb-0">Workshop participant accounts have exclusive access to workshop pages. Access to full student internship tools and course modules requires a regular Student account.</p>
+            <hr>
+            <a href="{% url 'workshop_list' %}" class="btn btn-success btn-custom w-100 text-white"><i class="fa-solid fa-calendar-days me-2"></i> View Upcoming Workshops</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

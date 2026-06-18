@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - WebCos LMS{% endblock %}
+{% block page_title %}Course Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Course Content -->
+    <div class="col-lg-8">
+        <div class="card card-custom overflow-hidden mb-4">
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" class="img-fluid w-100" alt="{{ course.title }}" style="max-height: 400px; object-fit: cover;">
+            {% else %}
+                <div class="bg-primary text-white d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="fa-solid fa-code fa-5x"></i>
+                </div>
+            {% endif %}
+            
+            <div class="card-body p-4">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-3">{{ course.get_category_display }}</span>
+                <h1 class="display-5 mb-3">{{ course.title }}</h1>
+                
+                <h4 class="mt-4 mb-3">Course Description</h4>
+                <p class="text-secondary" style="line-height: 1.7;">{{ course.description|default:"No detailed description is available at the moment." }}</p>
+                
+                <h4 class="mt-5 mb-3">Learning Outcomes</h4>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-success me-2"></i> Gain hands-on experience with real-world projects</li>
+                    <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-success me-2"></i> Master backend database design & query structures</li>
+                    <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-success me-2"></i> Understand clean coding practices and API deployments</li>
+                    <li class="list-group-item bg-transparent px-0 border-0"><i class="fa-solid fa-circle-check text-success me-2"></i> Get dedicated support from industry mentors</li>
+                </ul>
+
+                <h4 class="mt-4 mb-3">Course Curriculum Modules</h4>
+                <div class="accordion" id="curriculumAccordion">
+                    <div class="accordion-item border-0 mb-2 rounded card-custom overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button bg-white text-dark fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#module1">
+                                Module 1: Introduction & Environment Setup
+                            </button>
+                        </h2>
+                        <div id="module1" class="accordion-collapse collapse show" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body bg-light text-secondary">
+                                Core concepts overview, local server installation, setup dependencies, and initial project structure skeleton.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border-0 mb-2 rounded card-custom overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button bg-white text-dark fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#module2">
+                                Module 2: Core Components & Business Logic
+                            </button>
+                        </h2>
+                        <div id="module2" class="accordion-collapse collapse" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body bg-light text-secondary">
+                                Designing architecture, creating controllers/views, integrating standard models, and handling forms.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border-0 mb-2 rounded card-custom overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button bg-white text-dark fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#module3">
+                                Module 3: Deployment & Production Delivery
+                            </button>
+                        </h2>
+                        <div id="module3" class="accordion-collapse collapse" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body bg-light text-secondary">
+                                Performance configurations, static assets storage optimization, and launching to server hosting platforms.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar: Info & Instructor -->
+    <div class="col-lg-4">
+        <!-- Enrollment Details Card -->
+        <div class="card card-custom p-4 bg-white mb-4">
+            <h4 class="mb-3">Enroll Today</h4>
+            <div class="d-flex flex-column gap-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary"><i class="fa-solid fa-clock me-2 text-primary"></i> Duration:</span>
+                    <span class="fw-bold">8 Weeks</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary"><i class="fa-solid fa-globe me-2 text-success"></i> Access:</span>
+                    <span class="fw-bold">Online / Live Sessions</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary"><i class="fa-solid fa-certificate me-2 text-warning"></i> Certificate:</span>
+                    <span class="fw-bold text-success">Included</span>
+                </div>
+            </div>
+            
+            {% if is_enrolled %}
+                <button class="btn btn-secondary btn-custom w-100" disabled><i class="fa-solid fa-circle-check me-2"></i> Enrolled</button>
+            {% else %}
+                <a href="{% url 'enroll' course.id %}" class="btn btn-primary btn-custom w-100"><i class="fa-solid fa-user-plus me-2"></i> Enroll in Course</a>
+            {% endif %}
+        </div>
+
+        <!-- Instructor Profile Card -->
+        {% if course.instructor %}
+            <div class="card card-custom p-4 bg-white text-center">
+                <h4 class="mb-3 text-start">Your Instructor</h4>
+                {% if course.instructor.photo %}
+                    <img src="{{ course.instructor.photo.url }}" class="rounded-circle mx-auto mb-3" width="96" height="96" alt="{{ course.instructor.name }}" style="object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 96px; height: 96px;">
+                        <i class="fa-solid fa-chalkboard-user fa-3x"></i>
+                    </div>
+                {% endif %}
+                <h5 class="fw-bold mb-1">{{ course.instructor.name }}</h5>
+                <p class="text-primary small mb-3">{{ course.instructor.designation|default:"Expert Mentor" }}</p>
+                <p class="text-secondary small text-start">{{ course.instructor.bio|default:"Experienced trainer dedicated to mentoring technology students." }}</p>
+                
+                <hr class="text-muted">
+                <div class="d-flex justify-content-center gap-3">
+                    {% if course.instructor.linkedin %}
+                        <a href="{{ course.instructor.linkedin }}" class="text-secondary hover-primary"><i class="fa-brands fa-linkedin fa-lg"></i></a>
+                    {% endif %}
+                    {% if course.instructor.github %}
+                        <a href="{{ course.instructor.github }}" class="text-secondary hover-primary"><i class="fa-brands fa-github fa-lg"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

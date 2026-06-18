@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Login - WebCos LMS{% endblock %}
+{% block page_title %}Student Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card card-custom p-4 bg-white shadow-sm mt-4">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-user-graduate fa-3x text-primary mb-2"></i>
+                <h2>Student Portal</h2>
+                <p class="text-muted">Log in to manage your courses & letters</p>
+            </div>
+            
+            <form method="post" action="{% url 'student_login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-user text-secondary"></i></span>
+                        <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="id_password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-secondary"></i></span>
+                        <input type="password" name="password" id="id_password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-custom w-100 mb-3">Login to Dashboard</button>
+            </form>
+            
+            <div class="text-center">
+                <p class="text-secondary small mb-1">Don't have an account? <a href="{% url 'student_register' %}" class="fw-bold">Register as Student</a></p>
+                <p class="text-secondary small mb-0"><a href="{% url 'workshop_login' %}">Are you a workshop participant? Log in here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

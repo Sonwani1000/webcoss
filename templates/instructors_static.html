@@ -1,0 +1,166 @@
+<!-- Static / fallback instructor cards – shown only when DB has no instructors yet -->
+{% load static %}
+
+<!-- Ayush Jaiswal -->
+<div class="col-xl-4 col-lg-6 col-md-6 instr-col">
+    <div class="instr-card">
+        <div class="card-header-strip" style="background:linear-gradient(90deg,#3b82f6,#06b6d4);"></div>
+        <div class="card-body text-center">
+            <div class="avatar-wrap mx-auto">
+                <img src="{% static 'instructor1.png' %}" alt="Ayush Jaiswal"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="avatar-initials mx-auto" style="display:none; background:linear-gradient(135deg,#3b82f6,#06b6d4);">A</div>
+                <div class="verified-badge"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="instr-name">Ayush Jaiswal</div>
+            <div class="instr-title">Python & Django Expert</div>
+            <div class="mb-1">
+                <span class="skill-chip">Python</span>
+                <span class="skill-chip">Django</span>
+                <span class="skill-chip">REST API</span>
+            </div>
+            <p class="instr-bio">
+                Full-stack Python developer and mentor specializing in Django web development,
+                REST APIs and backend architecture. Passionate about clean code and student growth.
+            </p>
+            <div class="social-row justify-content-center">
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+            <a href="{% url 'course_list' %}" class="btn-view-profile">
+                <i class="fa-solid fa-book-open me-2"></i>View Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Ayush Sonwani -->
+<div class="col-xl-4 col-lg-6 col-md-6 instr-col">
+    <div class="instr-card">
+        <div class="card-header-strip" style="background:linear-gradient(90deg,#8b5cf6,#ec4899);"></div>
+        <div class="card-body text-center">
+            <div class="avatar-wrap mx-auto">
+                <img src="{% static 'instructor2.png' %}" alt="Ayush Sonwani"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="avatar-initials mx-auto" style="display:none; background:linear-gradient(135deg,#8b5cf6,#ec4899);">A</div>
+                <div class="verified-badge"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="instr-name">Ayush Sonwani</div>
+            <div class="instr-title">Python & Generative AI Trainer</div>
+            <div class="mb-1">
+                <span class="skill-chip">Python</span>
+                <span class="skill-chip">GenAI</span>
+                <span class="skill-chip">LLMs</span>
+                <span class="skill-chip">Langchain</span>
+            </div>
+            <p class="instr-bio">
+                AI practitioner and educator with deep expertise in Generative AI, LLMs and Python-based
+                AI toolchains. Committed to making cutting-edge AI accessible to every student.
+            </p>
+            <div class="social-row justify-content-center">
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+            <a href="{% url 'course_list' %}" class="btn-view-profile">
+                <i class="fa-solid fa-book-open me-2"></i>View Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Adarsh Gaud -->
+<div class="col-xl-4 col-lg-6 col-md-6 instr-col">
+    <div class="instr-card">
+        <div class="card-header-strip" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+        <div class="card-body text-center">
+            <div class="avatar-wrap mx-auto">
+                <img src="{% static 'instructor3.png' %}" alt="Adarsh Gaud"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="avatar-initials mx-auto" style="display:none; background:linear-gradient(135deg,#f59e0b,#ef4444);">A</div>
+                <div class="verified-badge"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="instr-name">Adarsh Gaud</div>
+            <div class="instr-title">MERN Stack Developer & Trainer</div>
+            <div class="mb-1">
+                <span class="skill-chip">MongoDB</span>
+                <span class="skill-chip">Express</span>
+                <span class="skill-chip">React</span>
+                <span class="skill-chip">Node.js</span>
+            </div>
+            <p class="instr-bio">
+                Expert MERN stack developer with years of industry experience building scalable
+                web applications. Brings real-world project insights into every training session.
+            </p>
+            <div class="social-row justify-content-center">
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+            <a href="{% url 'course_list' %}" class="btn-view-profile">
+                <i class="fa-solid fa-book-open me-2"></i>View Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Siddharth Gond -->
+<div class="col-xl-4 col-lg-6 col-md-6 instr-col">
+    <div class="instr-card">
+        <div class="card-header-strip" style="background:linear-gradient(90deg,#10b981,#3b82f6);"></div>
+        <div class="card-body text-center">
+            <div class="avatar-wrap mx-auto">
+                <div class="avatar-initials mx-auto" style="background:linear-gradient(135deg,#10b981,#3b82f6);">S</div>
+                <div class="verified-badge"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="instr-name">Siddharth Gond</div>
+            <div class="instr-title">Data Science Specialist</div>
+            <div class="mb-1">
+                <span class="skill-chip">Data Science</span>
+                <span class="skill-chip">ML</span>
+                <span class="skill-chip">Pandas</span>
+                <span class="skill-chip">Scikit-Learn</span>
+            </div>
+            <p class="instr-bio">
+                Seasoned data scientist with expertise in machine learning, predictive modelling,
+                and data visualization. Helps students turn raw data into actionable insights.
+            </p>
+            <div class="social-row justify-content-center">
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+            <a href="{% url 'course_list' %}" class="btn-view-profile">
+                <i class="fa-solid fa-book-open me-2"></i>View Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Danish Ali -->
+<div class="col-xl-4 col-lg-6 col-md-6 instr-col">
+    <div class="instr-card">
+        <div class="card-header-strip" style="background:linear-gradient(90deg,#ef4444,#f59e0b);"></div>
+        <div class="card-body text-center">
+            <div class="avatar-wrap mx-auto">
+                <div class="avatar-initials mx-auto" style="background:linear-gradient(135deg,#ef4444,#f59e0b);">D</div>
+                <div class="verified-badge"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="instr-name">Danish Ali</div>
+            <div class="instr-title">Data Science & Cyber Security Expert</div>
+            <div class="mb-1">
+                <span class="skill-chip">Data Science</span>
+                <span class="skill-chip">Cyber Security</span>
+                <span class="skill-chip">Ethical Hacking</span>
+            </div>
+            <p class="instr-bio">
+                Dual-domain expert combining Data Science with Cyber Security. Trains students on
+                both analytical thinking and real-world security practices including penetration testing.
+            </p>
+            <div class="social-row justify-content-center">
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+            <a href="{% url 'course_list' %}" class="btn-view-profile">
+                <i class="fa-solid fa-book-open me-2"></i>View Courses
+            </a>
+        </div>
+    </div>
+</div>

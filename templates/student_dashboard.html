@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Portal - WebCos LMS{% endblock %}
+{% block page_title %}Student Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    .student-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #eef6ff 52%, #f8fff4 100%);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 28px;
+    }
+    .student-avatar {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .metric-tile {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        padding: 16px;
+        height: 100%;
+    }
+    .credential-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        padding: 16px;
+        height: 100%;
+    }
+    .credential-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .course-panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        padding: 16px;
+    }
+    .notification-item {
+        border: 1px solid #e2e8f0;
+        border-left-width: 4px;
+        border-radius: 10px;
+        padding: 14px;
+        background: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-hero mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" class="student-avatar shadow-sm" alt="Student profile">
+            {% else %}
+                <div class="student-avatar bg-primary text-white d-flex align-items-center justify-content-center shadow-sm">
+                    <i class="fa-solid fa-user-graduate fa-2x"></i>
+                </div>
+            {% endif %}
+            <div>
+                <div class="text-uppercase text-primary fw-bold small mb-1">Verified Student Portal</div>
+                <h2 class="mb-1">{{ user.get_full_name|default:user.username }}</h2>
+                <div class="text-secondary mb-2">{{ user.email|default:"Email not provided" }}</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-phone me-1"></i> {{ profile.phone|default:"Phone not provided" }}</span>
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-building-columns me-1"></i> {{ profile.college|default:"College not provided" }}</span>
+                    <span class="badge bg-light text-dark border"><i class="fa-solid fa-calendar me-1"></i> {{ profile.graduation_year|default:"Graduation year not set" }}</span>
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'course_list' %}" class="btn btn-primary rounded-pill px-4">
+            <i class="fa-solid fa-book-open me-1"></i> Explore Courses
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric-tile">
+            <div class="text-secondary small">Enrolled Courses</div>
+            <div class="d-flex align-items-end justify-content-between">
+                <h3 class="mb-0 text-primary">{{ enrollments.count }}</h3>
+                <i class="fa-solid fa-layer-group text-primary"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-tile">
+            <div class="text-secondary small">Certificates</div>
+            <div class="d-flex align-items-end justify-content-between">
+                <h3 class="mb-0 text-warning">{{ certificates.count }}</h3>
+                <i class="fa-solid fa-certificate text-warning"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-tile">
+            <div class="text-secondary small">Letters & Internship Docs</div>
+            <div class="d-flex align-items-end justify-content-between">
+                <h3 class="mb-0 text-success">{{ internship_docs.count }}</h3>
+                <i class="fa-solid fa-file-shield text-success"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card card-custom bg-white p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h4 class="mb-1">Course Progress</h4>
+                    <div class="text-muted small">Track active internships, training programs, and completion status.</div>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for enrollment in enrollments %}
+                    <div class="col-md-6">
+                        <div class="course-panel">
+                            <span class="badge bg-primary-subtle text-primary mb-2">{{ enrollment.course.get_category_display }}</span>
+                            <h5 class="fw-bold mb-2">{{ enrollment.course.title }}</h5>
+                            <div class="d-flex justify-content-between small text-secondary mb-2">
+                                <span>Status</span>
+                                <span class="fw-bold text-uppercase">{{ enrollment.status }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" style="width: {{ enrollment.progress }}%;" aria-valuenow="{{ enrollment.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="text-end text-secondary small mt-2">{{ enrollment.progress }}% completed</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="text-center text-muted py-4 border rounded">
+                            No courses assigned yet.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card card-custom bg-white p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h4 class="mb-1">Verification Center</h4>
+                    <div class="text-muted small">Use QR codes or public verification pages to validate issued credentials.</div>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for cert in certificates %}
+                    <div class="col-md-6">
+                        <div class="credential-card">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div class="d-flex gap-3">
+                                    <span class="credential-icon bg-warning-subtle text-warning"><i class="fa-solid fa-certificate"></i></span>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ cert.name }}</h6>
+                                        <div class="text-secondary small">Issued {{ cert.issue_date|default:cert.uploaded_at|date:"d M Y" }}</div>
+                                    </div>
+                                </div>
+                                {% if cert.qr_code %}
+                                    <span class="badge bg-success align-self-start">QR Ready</span>
+                                {% else %}
+                                    <span class="badge bg-secondary align-self-start">Pending QR</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a href="{{ cert.file.url }}" class="btn btn-outline-primary btn-sm rounded-pill" download>
+                                    <i class="fa-solid fa-download me-1"></i> Download
+                                </a>
+                                {% if cert.qr_code %}
+                                    <button class="btn btn-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#certModal{{ cert.id }}">
+                                        <i class="fa-solid fa-qrcode me-1"></i> View QR
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% for doc in internship_docs %}
+                    <div class="col-md-6">
+                        <div class="credential-card">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div class="d-flex gap-3">
+                                    <span class="credential-icon bg-success-subtle text-success"><i class="fa-solid fa-file-shield"></i></span>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ doc.title }}</h6>
+                                        <div class="text-secondary small">{{ doc.get_document_type_display }} &middot; {{ doc.issue_date|default:doc.uploaded_at|date:"d M Y" }}</div>
+                                    </div>
+                                </div>
+                                {% if doc.qr_code %}
+                                    <span class="badge bg-success align-self-start">QR Ready</span>
+                                {% else %}
+                                    <span class="badge bg-secondary align-self-start">Pending QR</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a href="{{ doc.file.url }}" class="btn btn-outline-success btn-sm rounded-pill" download>
+                                    <i class="fa-solid fa-download me-1"></i> Download
+                                </a>
+                                {% if doc.qr_code %}
+                                    <button class="btn btn-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#docModal{{ doc.id }}">
+                                        <i class="fa-solid fa-qrcode me-1"></i> View QR
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% if not certificates and not internship_docs %}
+                    <div class="col-12">
+                        <div class="text-center text-muted py-4 border rounded">
+                            No verified credentials have been issued yet.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card card-custom bg-white p-4 mb-4">
+            <h4 class="mb-3">Profile Details</h4>
+            <div class="small text-secondary mb-2">Skills</div>
+            <div class="mb-3">{{ profile.skills|default:"Not provided" }}</div>
+            <div class="small text-secondary mb-2">Address</div>
+            <div>{{ profile.address|default:"Not provided" }}</div>
+        </div>
+
+        <div class="card card-custom bg-white p-4">
+            <h4 class="mb-3"><i class="fa-solid fa-bell text-danger me-2"></i> Notifications</h4>
+            <div class="d-flex flex-column gap-3">
+                {% for notification in notifications %}
+                    <div class="notification-item {% if notification.is_read %}border-secondary{% else %}border-primary{% endif %}">
+                        <p class="mb-2 small">{{ notification.message }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">{{ notification.created_at|timesince }} ago</span>
+                            {% if not notification.is_read %}
+                                <span class="badge bg-primary">New</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-muted small text-center py-3">No notifications yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for cert in certificates %}
+    {% if cert.qr_code %}
+        <div class="modal fade" id="certModal{{ cert.id }}" tabindex="-1" aria-labelledby="certModalLabel{{ cert.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header border-0 bg-light">
+                        <h5 class="modal-title fw-bold" id="certModalLabel{{ cert.id }}">Certificate Verification</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center p-4">
+                        <img src="{{ cert.qr_code.url }}" class="img-fluid rounded border mb-3 shadow-sm" style="max-width: 220px;" alt="Certificate QR code">
+                        <h6 class="fw-bold">{{ cert.name }}</h6>
+                        <p class="text-muted small">Verification ID: <span class="font-monospace text-primary">{{ cert.verification_id }}</span></p>
+                        <div class="text-muted small">Scan this QR code to verify the credential.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+{% for doc in internship_docs %}
+    {% if doc.qr_code %}
+        <div class="modal fade" id="docModal{{ doc.id }}" tabindex="-1" aria-labelledby="docModalLabel{{ doc.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header border-0 bg-light">
+                        <h5 class="modal-title fw-bold" id="docModalLabel{{ doc.id }}">Document Verification</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center p-4">
+                        <img src="{{ doc.qr_code.url }}" class="img-fluid rounded border mb-3 shadow-sm" style="max-width: 220px;" alt="Document QR code">
+                        <h6 class="fw-bold">{{ doc.title }}</h6>
+                        <p class="text-muted small">{{ doc.get_document_type_display }}</p>
+                        <p class="text-muted small">Verification ID: <span class="font-monospace text-success">{{ doc.verification_id }}</span></p>
+                        <div class="text-muted small">Scan this QR code to verify the credential.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+{% endblock %}

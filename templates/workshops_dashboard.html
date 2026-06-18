@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Workshops Dashboard - WebCos LMS{% endblock %}
+{% block page_title %}Workshops Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">All Workshops</h4>
+        <div class="text-muted small">{{ workshops.count }} workshops &middot; {{ workshop_registrations.count }} candidate registrations</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'hr_dashboard' %}?tab=workshops&action=add_workshop" class="btn btn-primary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-plus me-1"></i> Add Workshop
+        </a>
+        <a href="{% url 'workshop_candidates_dashboard' %}" class="btn btn-outline-warning btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-users-viewfinder me-1"></i> Candidates
+        </a>
+        <a href="{% url 'hr_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> HR Panel
+        </a>
+    </div>
+</div>
+
+<div class="card card-custom bg-white p-4 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Workshop</th>
+                    <th>Schedule</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                    <th>Registered Candidates</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ws in workshops %}
+                    <tr>
+                        <td style="min-width: 240px;">
+                            <div class="fw-bold">{{ ws.title }}</div>
+                            <small class="text-secondary">{{ ws.description|truncatechars:90|default:"No description" }}</small>
+                        </td>
+                        <td>
+                            <div>{{ ws.starts_at|date:"d M Y" }}</div>
+                            <small class="text-secondary">{{ ws.starts_at|date:"h:i A" }} &middot; {{ ws.duration_hours }} hour{{ ws.duration_hours|pluralize }}</small>
+                        </td>
+                        <td>{{ ws.seats }}</td>
+                        <td>
+                            {% if ws.is_open %}
+                                <span class="badge bg-success">Open</span>
+                            {% else %}
+                                <span class="badge bg-danger">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width: 280px;">
+                            {% for reg in ws.registrations.all %}
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom py-2">
+                                    <div>
+                                        <div class="fw-semibold">{{ reg.user.get_full_name|default:reg.user.username }}</div>
+                                        <small class="text-secondary">{{ reg.user.email|default:"No email" }}</small>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if reg.attended %}
+                                            <span class="badge bg-success">Present</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Pending</span>
+                                        {% endif %}
+                                        <a href="{% url 'hr_dashboard' %}?tab=workshop_candidates&action=upload_workshop_certificate&id={{ reg.id }}" class="btn btn-outline-success btn-sm rounded-pill">
+                                            <i class="fa-solid fa-file-arrow-up me-1"></i> Certificate
+                                        </a>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <span class="text-muted small">No candidates registered</span>
+                            {% endfor %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
+                                <a href="{% url 'workshop_detail' ws.id %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                                    <i class="fa-solid fa-eye me-1"></i> View
+                                </a>
+                                <a href="{% url 'hr_dashboard' %}?tab=workshops&action=edit_workshop&id={{ ws.id }}" class="btn btn-outline-secondary btn-sm rounded-circle" title="Edit workshop">
+                                    <i class="fa-solid fa-pencil"></i>
+                                </a>
+                                <a href="{% url 'hr_dashboard' %}?tab=workshops&action=delete_workshop&id={{ ws.id }}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete this workshop?')" title="Delete workshop">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No workshops scheduled.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

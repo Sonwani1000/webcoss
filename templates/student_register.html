@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Registration - WebCos LMS{% endblock %}
+{% block page_title %}Student Registration{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#00b4ff;
+    --card-bg:rgba(18, 45, 83, 0.78);
+    --border:rgba(255,255,255,0.15);
+}
+
+body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+}
+
+/* Background */
+.register-bg{
+    min-height:100vh;
+    background:
+        linear-gradient(rgba(2,18,58,.70), rgba(2,18,58,.70)),
+        url('/static/download.jfif') center center/cover no-repeat;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px 15px;
+}
+
+/* Glass Card */
+.card-custom{
+    width:100%;
+    max-width:700px;
+    background:var(--card-bg);
+    backdrop-filter:blur(15px);
+    border:1px solid var(--border);
+    border-radius:8px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+    padding:40px;
+}
+
+.form-title{
+    text-align:center;
+    color:#fff;
+    font-size:32px;
+    font-weight:600;
+    margin-bottom:30px;
+}
+
+/* Labels */
+.form-label{
+    color:#dce9ff;
+    font-size:14px;
+    margin-bottom:8px;
+    display:block;
+}
+
+/* Django Inputs */
+.register-form input,
+.register-form select,
+.register-form textarea{
+    width:100%;
+    background:transparent !important;
+    border:none !important;
+    border-bottom:1px solid rgba(255,255,255,.25) !important;
+    border-radius:0 !important;
+    color:#fff !important;
+    padding:10px 5px !important;
+    box-shadow:none !important;
+}
+
+.register-form input:focus,
+.register-form select:focus,
+.register-form textarea:focus{
+    border-bottom:1px solid var(--primary) !important;
+    outline:none !important;
+    box-shadow:none !important;
+}
+
+.register-form input::placeholder,
+.register-form textarea::placeholder{
+    color:rgba(255,255,255,.60);
+}
+
+.register-form select option{
+    color:#000;
+}
+
+/* Register Button */
+.btn-register{
+    width:100%;
+    background:#ffffff;
+    color:#222;
+    border:none;
+    padding:12px;
+    font-size:15px;
+    font-weight:600;
+    border-radius:4px;
+    transition:.3s;
+    margin-top:20px;
+}
+
+.btn-register:hover{
+    background:var(--primary);
+    color:#fff;
+}
+
+/* Login */
+.login-text{
+    text-align:center;
+    margin-top:20px;
+    color:#dce9ff;
+}
+
+.login-text a{
+    color:var(--primary);
+    text-decoration:none;
+}
+
+.login-text a:hover{
+    text-decoration:underline;
+}
+
+/* Error */
+.errorlist{
+    color:#ffb0b0;
+    list-style:none;
+    padding:0;
+    margin-top:5px;
+    font-size:13px;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .card-custom{
+        padding:30px 20px;
+    }
+
+    .form-title{
+        font-size:26px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="register-bg">
+
+    <div class="card-custom">
+
+        <h2 class="form-title">Registration</h2>
+
+        <form method="post"
+              action="{% url 'student_register' %}"
+              class="register-form">
+
+            {% csrf_token %}
+
+            <!-- Row 1 -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Username</label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Email Address</label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">First Name</label>
+                    {{ form.first_name }}
+                    {{ form.first_name.errors }}
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                    {{ form.last_name.errors }}
+                </div>
+
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Phone Number</label>
+                    {{ form.phone }}
+                    {{ form.phone.errors }}
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">College / Institution</label>
+                    {{ form.college }}
+                    {{ form.college.errors }}
+                </div>
+
+            </div>
+
+            <!-- Row 4 -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Graduation Year</label>
+                    {{ form.graduation_year }}
+                    {{ form.graduation_year.errors }}
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Password</label>
+                    {{ form.password1 }}
+                    {{ form.password1.errors }}
+                </div>
+
+            </div>
+
+            <!-- Row 5 -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Confirm Password</label>
+                    {{ form.password2 }}
+                    {{ form.password2.errors }}
+                </div>
+
+            </div>
+
+            <!-- Address -->
+            <div class="mb-4">
+                <label class="form-label">Address</label>
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+
+            <button type="submit" class="btn-register">
+                Register
+            </button>
+
+        </form>
+
+        <div class="login-text">
+            Already have an account?
+            <a href="{% url 'student_login' %}">
+                Sign In
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

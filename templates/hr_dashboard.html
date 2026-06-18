@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+
+{% block title %}HR Dashboard - WebCos LMS{% endblock %}
+{% block page_title %}HR Management Panel{% endblock %}
+
+{% block content %}
+<!-- Summary Stats Card Row -->
+<div class="row mb-4 text-center">
+    <div class="col-md-3 mb-3">
+        <div class="card-custom p-3 bg-white border-start border-primary border-4 shadow-sm">
+            <h5 class="text-muted small uppercase">Total Students</h5>
+            <h3 class="fw-bold text-primary">{{ students.count }}</h3>
+            <a href="{% url 'all_students_dashboard' %}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">
+                View All Students
+            </a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card-custom p-3 bg-white border-start border-success border-4 shadow-sm">
+            <h5 class="text-muted small uppercase">Instructors</h5>
+            <h3 class="fw-bold text-success">{{ instructors.count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card-custom p-3 bg-white border-start border-info border-4 shadow-sm">
+            <h5 class="text-muted small uppercase">Courses</h5>
+            <h3 class="fw-bold text-info">{{ courses.count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card-custom p-3 bg-white border-start border-warning border-4 shadow-sm">
+            <h5 class="text-muted small uppercase">Workshops</h5>
+            <h3 class="fw-bold text-warning">{{ workshops.count }}</h3>
+            <a href="{% url 'workshops_dashboard' %}" class="btn btn-outline-warning btn-sm rounded-pill mt-2">
+                View Workshops
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Action Form (Renders if HR is performing add/edit action) -->
+{% if form %}
+    <div class="card card-custom p-4 bg-white mb-4 shadow-sm border border-primary">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="m-0"><i class="fa-solid fa-pen-to-square text-primary me-2"></i> {{ form_title }}</h4>
+            <a href="{% url 'hr_dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill">Cancel Action</a>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row">
+                {% for field in form %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">{{ field.label }} {% if field.field.required %}*{% endif %}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-custom px-4 mt-2">Save Changes</button>
+        </form>
+    </div>
+{% endif %}
+
+<!-- Tabs Navigation -->
+<div class="card card-custom bg-white p-4 shadow-sm">
+    <ul class="nav nav-pills mb-4 gap-2" id="hrTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'students' %}active{% endif %}" href="?tab=students"><i class="fa-solid fa-user-graduate me-2"></i> Student Management</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'all_students_dashboard' %}"><i class="fa-solid fa-list me-2"></i> All Students Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'instructors' %}active{% endif %}" href="?tab=instructors"><i class="fa-solid fa-chalkboard-user me-2"></i> Instructor Management</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'courses' %}active{% endif %}" href="?tab=courses"><i class="fa-solid fa-book-open me-2"></i> Course Management</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'workshops' %}active{% endif %}" href="?tab=workshops"><i class="fa-solid fa-circle-play me-2"></i> Workshop Management</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'workshops_dashboard' %}"><i class="fa-solid fa-table-list me-2"></i> All Workshops Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'workshop_candidates' %}active{% endif %}" href="?tab=workshop_candidates"><i class="fa-solid fa-users-viewfinder me-2"></i> Workshop Candidates</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'workshop_candidates_dashboard' %}"><i class="fa-solid fa-table-list me-2"></i> All Candidates Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'verifications' %}active{% endif %}" href="?tab=verifications"><i class="fa-solid fa-shield-halved me-2"></i> Verification</a>
+        </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content">
+        
+        <!-- Students Tab -->
+        {% if active_tab == 'students' %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">All Registered Students</h5>
+                <a href="?tab=students&action=add_student" class="btn btn-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-plus me-1"></i> Add Student</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Contact</th>
+                            <th>Education</th>
+                            <th>Skills</th>
+                            <th>Address</th>
+                            <th>Enrollments</th>
+                            <th>Documents</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for st in students %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ st.first_name }} {{ st.last_name|default:"" }}</div>
+                                    <small class="text-secondary">@{{ st.username }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ st.email|default:"-" }}</div>
+                                    <small class="text-secondary">{{ st.student_profile.phone|default:"No phone" }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ st.student_profile.college|default:"-" }}</div>
+                                    <small class="text-secondary">Graduation: {{ st.student_profile.graduation_year|default:"-" }}</small>
+                                </td>
+                                <td style="min-width: 160px;">{{ st.student_profile.skills|default:"-" }}</td>
+                                <td style="min-width: 180px;">{{ st.student_profile.address|default:"-" }}</td>
+                                <td style="min-width: 220px;">
+                                    {% for enrollment in st.enrollments.all %}
+                                        <div class="mb-1">
+                                            <span class="fw-semibold">{{ enrollment.course.title }}</span>
+                                            <small class="text-secondary d-block">{{ enrollment.status }} &middot; {{ enrollment.progress }}%</small>
+                                        </div>
+                                    {% empty %}
+                                        <span class="text-muted small">No enrollment assigned</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <div><span class="badge bg-primary">{{ st.certificates.count }}</span> Certificates</div>
+                                    <div><span class="badge bg-info text-dark">{{ st.internship_letters.count }}</span> Internship Docs</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a href="?tab=students&action=edit_student&id={{ st.id }}" class="btn btn-outline-secondary btn-sm rounded-circle"><i class="fa-solid fa-pencil"></i></a>
+                                        <a href="?tab=students&action=upload_docs&id={{ st.id }}" class="btn btn-outline-success btn-sm rounded-pill px-2 small" title="Upload Certificate / Internship Doc"><i class="fa-solid fa-file-arrow-up me-1"></i> Upload File</a>
+                                        {% with verification=st.student_verification %}
+                                            {% if verification and verification.qr_code %}
+                                                <a href="{% url 'verify_student_token' verification.verification_token %}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-2 small"><i class="fa-solid fa-eye me-1"></i> View QR</a>
+                                                <a href="?tab=students&action=regenerate_student_qr&id={{ verification.id }}" class="btn btn-outline-warning btn-sm rounded-pill px-2 small" onclick="return confirm('Regenerate QR and invalidate the previous token?')"><i class="fa-solid fa-rotate me-1"></i> Regenerate</a>
+                                                <a href="?tab=students&action=toggle_student_qr&id={{ verification.id }}" class="btn btn-outline-secondary btn-sm rounded-pill px-2 small">
+                                                    {% if verification.status == 'active' %}Disable QR{% else %}Enable QR{% endif %}
+                                                </a>
+                                            {% else %}
+                                                <a href="?tab=students&action=generate_student_qr&id={{ st.id }}" class="btn btn-outline-primary btn-sm rounded-pill px-2 small"><i class="fa-solid fa-qrcode me-1"></i> Generate QR</a>
+                                            {% endif %}
+                                        {% endwith %}
+                                        <a href="?tab=students&action=delete_student&id={{ st.id }}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete this student?')"><i class="fa-solid fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No student records found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Instructors Tab -->
+        {% if active_tab == 'instructors' %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">All Instructor Profiles</h5>
+                <a href="?tab=instructors&action=add_instructor" class="btn btn-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-plus me-1"></i> Add Instructor</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Instructor</th>
+                            <th>Email</th>
+                            <th>Designation</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inst in instructors %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if inst.photo %}
+                                            <img src="{{ inst.photo.url }}" class="rounded-circle" width="40" height="40" style="object-fit:cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+                                                <i class="fa-solid fa-chalkboard-user"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold">{{ inst.name }}</div>
+                                            {% if inst.user %}
+                                                <small class="text-secondary">@{{ inst.user.username }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ inst.user.email|default:"-" }}</td>
+                                <td>{{ inst.designation|default:"Mentor" }}</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="?tab=instructors&action=edit_instructor&id={{ inst.id }}" class="btn btn-outline-secondary btn-sm rounded-circle"><i class="fa-solid fa-pencil"></i></a>
+                                        <a href="?tab=instructors&action=delete_instructor&id={{ inst.id }}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete this instructor?')"><i class="fa-solid fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No instructor profiles found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Courses Tab -->
+        {% if active_tab == 'courses' %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">All Courses</h5>
+                <a href="?tab=courses&action=add_course" class="btn btn-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-plus me-1"></i> Add Course</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Course Thumbnail</th>
+                            <th>Course Title</th>
+                            <th>Category</th>
+                            <th>Instructor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cr in courses %}
+                            <tr>
+                                <td>
+                                    {% if cr.thumbnail %}
+                                        <img src="{{ cr.thumbnail.url }}" class="rounded shadow-sm" width="60" height="40" style="object-fit:cover;">
+                                    {% else %}
+                                        <div class="rounded bg-primary text-white d-flex align-items-center justify-content-center" style="width:60px; height:40px; font-size: 0.75rem;">
+                                            <i class="fa-solid fa-code"></i>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td><div class="fw-bold">{{ cr.title }}</div></td>
+                                <td><span class="badge bg-secondary">{{ cr.get_category_display }}</span></td>
+                                <td>{{ cr.instructor.name|default:"Unassigned" }}</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="?tab=courses&action=edit_course&id={{ cr.id }}" class="btn btn-outline-secondary btn-sm rounded-circle"><i class="fa-solid fa-pencil"></i></a>
+                                        <a href="?tab=courses&action=delete_course&id={{ cr.id }}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete this course?')"><i class="fa-solid fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No course offerings found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Workshops Tab -->
+        {% if active_tab == 'workshops' %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">All Workshops</h5>
+                <a href="?tab=workshops&action=add_workshop" class="btn btn-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-plus me-1"></i> Add Workshop</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Workshop Title</th>
+                            <th>Starts At</th>
+                            <th>Remaining Seats</th>
+                            <th>Registration Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ws in workshops %}
+                            <tr>
+                                <td><div class="fw-bold">{{ ws.title }}</div></td>
+                                <td>{{ ws.starts_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ ws.seats }}</td>
+                                <td>
+                                    {% if ws.is_open %}
+                                        <span class="badge bg-success">Open</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Closed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'workshop_detail' ws.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-2 py-1 small">Manage RSVPs</a>
+                                        <a href="?tab=workshops&action=edit_workshop&id={{ ws.id }}" class="btn btn-outline-secondary btn-sm rounded-circle"><i class="fa-solid fa-pencil"></i></a>
+                                        <a href="?tab=workshops&action=delete_workshop&id={{ ws.id }}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete this workshop?')"><i class="fa-solid fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No workshops scheduled.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Workshop Candidates Tab -->
+        {% if active_tab == 'workshop_candidates' %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold">Workshop Candidate Portal</h5>
+                <a href="?tab=workshops" class="btn btn-outline-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-circle-play me-1"></i> Manage Workshops</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Contact</th>
+                            <th>Workshop</th>
+                            <th>Attendance</th>
+                            <th>Certificate</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in workshop_registrations %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ reg.user.get_full_name|default:reg.user.username }}</div>
+                                    <small class="text-secondary">@{{ reg.user.username }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ reg.user.email|default:"-" }}</div>
+                                    <small class="text-secondary">{{ reg.user.profile.phone|default:"No phone" }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ reg.workshop.title }}</div>
+                                    <small class="text-secondary">{{ reg.workshop.starts_at|date:"d M Y, h:i A" }}</small>
+                                </td>
+                                <td>
+                                    {% if reg.attended %}
+                                        <span class="badge bg-success">Present</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if reg.certificate_file %}
+                                        <a href="{{ reg.certificate_file.url }}" target="_blank" class="btn btn-outline-dark btn-sm rounded-pill">
+                                            <i class="fa-solid fa-file-arrow-down me-1"></i> Download
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">Not uploaded</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="?tab=workshop_candidates&action=upload_workshop_certificate&id={{ reg.id }}" class="btn btn-outline-success btn-sm rounded-pill">
+                                        <i class="fa-solid fa-file-arrow-up me-1"></i> Upload & Email
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No workshop candidates registered.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <!-- Verification Tab -->
+        {% if active_tab == 'verifications' %}
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">Internship Completion Approval</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Internship</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in enrollments %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ enrollment.user.get_full_name|default:enrollment.user.username }}</div>
+                                        <small class="text-secondary">@{{ enrollment.user.username }}</small>
+                                    </td>
+                                    <td>
+                                        <div>{{ enrollment.course.title }}</div>
+                                        <small class="text-secondary">{{ enrollment.course.get_category_display }}</small>
+                                    </td>
+                                    <td><span class="badge bg-secondary">{{ enrollment.status }}</span></td>
+                                    <td>{{ enrollment.progress }}%</td>
+                                    <td class="text-end">
+                                        <a href="?tab=verifications&action=approve_verification&id={{ enrollment.id }}" class="btn btn-primary btn-sm rounded-pill">
+                                            <i class="fa-solid fa-qrcode me-1"></i> Generate QR Code & Certificates
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No student enrollments found.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div>
+                <h5 class="fw-bold mb-3">Certificate Generation History</h5>
+                <div class="accordion" id="verificationAccordion">
+                    {% for verification in verifications %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ verification.id }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ verification.id }}" aria-expanded="false" aria-controls="collapse{{ verification.id }}">
+                                    <span class="fw-bold me-2">{{ verification.student.get_full_name|default:verification.student.username }}</span>
+                                    <span class="badge bg-{% if verification.status == 'approved' %}success{% elif verification.status == 'revoked' %}danger{% else %}secondary{% endif %}">{{ verification.status }}</span>
+                                </button>
+                            </h2>
+                            <div id="collapse{{ verification.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ verification.id }}" data-bs-parent="#verificationAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-8">
+                                            <div class="small text-muted mb-2">Verification ID</div>
+                                            <div class="font-monospace small mb-3">{{ verification.verification_id }}</div>
+                                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                                <a href="{% url 'verify_token' verification.verification_token %}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
+                                                    <i class="fa-solid fa-square-arrow-up-right me-1"></i> Public Page
+                                                </a>
+                                                <a href="?tab=verifications&action=upload_verification_doc&id={{ verification.id }}" class="btn btn-outline-success btn-sm rounded-pill">
+                                                    <i class="fa-solid fa-file-arrow-up me-1"></i> Upload Document
+                                                </a>
+                                                <a href="?tab=verifications&action=regenerate_qr&id={{ verification.id }}" class="btn btn-outline-dark btn-sm rounded-pill" onclick="return confirm('Regenerate QR and invalidate the old token?')">
+                                                    <i class="fa-solid fa-rotate me-1"></i> Regenerate QR
+                                                </a>
+                                                <a href="?tab=verifications&action=toggle_downloads&id={{ verification.id }}" class="btn btn-outline-warning btn-sm rounded-pill">
+                                                    <i class="fa-solid fa-download me-1"></i> {% if verification.downloads_enabled %}Disable{% else %}Enable{% endif %} Downloads
+                                                </a>
+                                                <a href="?tab=verifications&action=revoke_verification&id={{ verification.id }}" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('Revoke this public verification?')">
+                                                    <i class="fa-solid fa-ban me-1"></i> Revoke
+                                                </a>
+                                            </div>
+
+                                            <h6 class="fw-bold">Documents</h6>
+                                            <div class="list-group mb-3">
+                                                {% for doc in verification.documents.all %}
+                                                    <div class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                                        <div>
+                                                            <div class="fw-bold">{{ doc.document_type.name }}</div>
+                                                            <small class="text-muted">{{ doc.title }}</small>
+                                                        </div>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span class="badge bg-{% if doc.is_published %}success{% else %}secondary{% endif %}">
+                                                                {% if doc.is_published %}Published{% else %}Draft{% endif %}
+                                                            </span>
+                                                            <a href="?tab=verifications&action=toggle_doc_publish&id={{ doc.id }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                                                                {% if doc.is_published %}Unpublish{% else %}Publish{% endif %}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                {% empty %}
+                                                    <div class="list-group-item text-muted">No verification documents uploaded yet.</div>
+                                                {% endfor %}
+                                            </div>
+
+                                            <h6 class="fw-bold">History</h6>
+                                            <ul class="list-unstyled small text-muted mb-0">
+                                                {% for item in verification.history.all %}
+                                                    <li class="mb-1">
+                                                        <i class="fa-solid fa-clock me-1"></i>
+                                                        {{ item.created_at|date:"d M Y, h:i A" }} - {{ item.action }}
+                                                        {% if item.actor %} by {{ item.actor.username }}{% endif %}
+                                                        {% if item.note %} ({{ item.note }}){% endif %}
+                                                    </li>
+                                                {% empty %}
+                                                    <li>No history yet.</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-4 text-center">
+                                            {% if verification.qr_code %}
+                                                <img src="{{ verification.qr_code.url }}" class="img-fluid rounded border p-2 mb-2" style="max-width: 180px;" alt="Verification QR">
+                                                <a href="{{ verification.qr_code.url }}" class="btn btn-outline-dark btn-sm rounded-pill" download>
+                                                    <i class="fa-solid fa-qrcode me-1"></i> Download QR
+                                                </a>
+                                            {% else %}
+                                                <div class="text-muted">QR not generated.</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center text-muted py-4">No verification records generated yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

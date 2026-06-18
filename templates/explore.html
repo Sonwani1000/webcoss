@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Courses - WebCos LMS{% endblock %}
+{% block page_title %}Explore Courses{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ─── Course Grid ─── */
+    .course-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 60%, #1e1b4b 100%);
+        border-radius: 20px;
+        padding: 56px 48px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    .course-hero::before {
+        content: '';
+        position: absolute;
+        width: 450px; height: 450px;
+        background: radial-gradient(circle, rgba(99,102,241,.2) 0%, transparent 70%);
+        top: -100px; right: -80px;
+        border-radius: 50%;
+    }
+    .course-hero h1 { font-size: 2.4rem; font-weight: 800; color: #fff; }
+    .course-hero p  { color: rgba(255,255,255,.75); max-width: 540px; font-size: 1.05rem; }
+
+    .cat-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1.5px solid rgba(255,255,255,.25);
+        border-radius: 50px;
+        padding: 6px 18px;
+        color: rgba(255,255,255,.85);
+        font-size: .85rem; font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        background: rgba(255,255,255,.08);
+        backdrop-filter: blur(4px);
+    }
+    .cat-chip:hover, .cat-chip.active {
+        background: rgba(255,255,255,.95);
+        color: #1e3a8a;
+        border-color: transparent;
+    }
+
+    /* course card */
+    .course-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        transition: transform .3s, box-shadow .3s;
+        height: 100%;
+        background: #fff;
+    }
+    .course-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 40px rgba(59,130,246,.14);
+    }
+    .course-card .thumb {
+        height: 190px;
+        object-fit: cover;
+        width: 100%;
+    }
+    .course-card .thumb-placeholder {
+        height: 190px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 3rem; color: rgba(255,255,255,.8);
+    }
+    .course-card .card-body { padding: 20px; }
+
+    .badge-cat {
+        font-size: .75rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 50px;
+    }
+
+    /* gradient map for categories */
+    .grad-PYDJ  { background: linear-gradient(135deg,#3b82f6,#06b6d4); }
+    .grad-PYGEN { background: linear-gradient(135deg,#8b5cf6,#ec4899); }
+    .grad-MERN  { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+    .grad-DSDA  { background: linear-gradient(135deg,#10b981,#3b82f6); }
+    .grad-CSPY  { background: linear-gradient(135deg,#ef4444,#f59e0b); }
+
+    /* instructor pill */
+    .instr-pill {
+        display: flex; align-items: center; gap: 8px;
+    }
+    .instr-pill img, .instr-pill .instr-avatar-sm {
+        width: 30px; height: 30px;
+        border-radius: 50%; object-fit: cover;
+    }
+    .instr-avatar-sm {
+        background: linear-gradient(135deg,#3b82f6,#6366f1);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: .7rem; font-weight: 700;
+    }
+
+    /* enroll btn */
+    .btn-enroll {
+        border-radius: 10px; font-weight: 600;
+        background: linear-gradient(135deg,#3b82f6,#6366f1);
+        color: #fff; border: none;
+        padding: 8px 18px; font-size: .85rem;
+        transition: opacity .2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-enroll:hover { opacity: .88; color: #fff; }
+
+    /* empty state */
+    .empty-state { text-align: center; padding: 80px 20px; color: #94a3b8; }
+
+    /* filter bar */
+    .course-filter-bar {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.05);
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .filter-search {
+        flex: 1 1 200px; max-width: 280px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 50px;
+        padding: 7px 18px 7px 40px;
+        font-size: .9rem;
+        outline: none;
+        transition: border-color .2s;
+    }
+    .filter-search:focus { border-color: #3b82f6; }
+    .search-icon-bar { position: relative; }
+    .search-icon-bar i {
+        position: absolute; left: 14px; top: 50%;
+        transform: translateY(-50%); color: #94a3b8;
+    }
+    .filter-btn {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 50px;
+        padding: 6px 16px;
+        font-size: .82rem; font-weight: 600;
+        cursor: pointer; transition: all .2s;
+        color: #64748b; background: transparent;
+    }
+    .filter-btn:hover, .filter-btn.active {
+        background: #3b82f6; border-color: #3b82f6; color: #fff;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .course-col { animation: fadeUp .4s ease both; }
+    .course-col:nth-child(1) { animation-delay:.05s; }
+    .course-col:nth-child(2) { animation-delay:.10s; }
+    .course-col:nth-child(3) { animation-delay:.15s; }
+    .course-col:nth-child(4) { animation-delay:.20s; }
+    .course-col:nth-child(5) { animation-delay:.25s; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<div class="course-hero">
+    <div style="position:relative;z-index:1;">
+        <p style="color:rgba(255,255,255,.6); font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:12px;">
+            <i class="fa-solid fa-graduation-cap me-1"></i> WebCos Training Programs
+        </p>
+        <h1>Explore Our Courses</h1>
+        <p class="mb-4">Industry-focused, mentor-led programs that give you real-world skills, verified certificates, and internship opportunities — all in one place.</p>
+        <div class="d-flex flex-wrap gap-2" id="heroChips">
+            <button class="cat-chip active" onclick="catFilter(this,'all')">All Courses</button>
+            <button class="cat-chip" onclick="catFilter(this,'PYDJ')">Python + Django</button>
+            <button class="cat-chip" onclick="catFilter(this,'PYGEN')">Python + GenAI</button>
+            <button class="cat-chip" onclick="catFilter(this,'MERN')">MERN Stack</button>
+            <button class="cat-chip" onclick="catFilter(this,'DSDA')">Data Science</button>
+            <button class="cat-chip" onclick="catFilter(this,'CSPY')">Cyber Security</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Filter bar ── -->
+<div class="course-filter-bar">
+    <div class="search-icon-bar flex-grow-1" style="max-width:300px;">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" class="filter-search" id="courseSearch" placeholder="Search courses…" oninput="applyCourseFilter()">
+    </div>
+    <span class="ms-auto text-secondary small fw-medium">
+        <i class="fa-solid fa-layer-group me-1"></i>
+        <span id="visibleCount">{{ courses|length }}</span> courses
+    </span>
+</div>
+
+<!-- ── Course Grid ── -->
+<div class="row g-4" id="courseGrid">
+    {% for course in courses %}
+    <div class="col-xl-4 col-lg-6 col-md-6 course-col"
+         data-cat="{{ course.category }}"
+         data-title="{{ course.title|lower }}"
+         data-desc="{{ course.description|lower|truncatewords:10 }}">
+        <div class="course-card">
+
+            <!-- Thumbnail or gradient placeholder -->
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" class="thumb" alt="{{ course.title }}">
+            {% else %}
+                <div class="thumb-placeholder grad-{{ course.category }}">
+                    {% if course.category == 'PYDJ' %}<i class="fa-brands fa-python"></i>
+                    {% elif course.category == 'PYGEN' %}<i class="fa-solid fa-robot"></i>
+                    {% elif course.category == 'MERN' %}<i class="fa-brands fa-js"></i>
+                    {% elif course.category == 'DSDA' %}<i class="fa-solid fa-chart-line"></i>
+                    {% elif course.category == 'CSPY' %}<i class="fa-solid fa-shield-halved"></i>
+                    {% else %}<i class="fa-solid fa-code"></i>{% endif %}
+                </div>
+            {% endif %}
+
+            <div class="card-body">
+                <!-- Category badge -->
+                <span class="badge badge-cat text-white mb-2 grad-{{ course.category }}">
+                    {{ course.get_category_display }}
+                </span>
+
+                <h5 class="fw-bold mb-2" style="font-size:1rem; line-height:1.4;">{{ course.title }}</h5>
+                <p class="text-muted mb-3" style="font-size:.875rem; line-height:1.6;">
+                    {{ course.description|truncatewords:22 }}
+                </p>
+
+                <hr class="my-2">
+
+                <!-- Instructor + CTA -->
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    {% if course.instructor %}
+                    <div class="instr-pill">
+                        {% if course.instructor.photo %}
+                            <img src="{{ course.instructor.photo.url }}" alt="{{ course.instructor.name }}">
+                        {% else %}
+                            <div class="instr-avatar-sm">{{ course.instructor.name|slice:":1" }}</div>
+                        {% endif %}
+                        <span class="text-secondary" style="font-size:.8rem;">{{ course.instructor.name }}</span>
+                    </div>
+                    {% else %}
+                    <div></div>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user.role == 'STUDENT' %}
+                        <a href="{% url 'enroll' course.id %}" class="btn-enroll">
+                            <i class="fa-solid fa-plus me-1"></i>Enroll
+                        </a>
+                    {% else %}
+                        <a href="{% url 'course_detail' course.id %}" class="btn-enroll">
+                            View Details
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="fa-solid fa-graduation-cap fa-3x d-block mb-3"></i>
+            <h4>No courses available yet</h4>
+            <p>Check back soon — new programs are being added regularly.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- no-results -->
+<div id="noResults" class="empty-state d-none mt-4">
+    <i class="fa-solid fa-magnifying-glass fa-2x d-block mb-3"></i>
+    <h5>No courses match your search</h5>
+    <p>Try a different keyword or category.</p>
+</div>
+
+<!-- ── CTA Banner ── -->
+{% if courses %}
+<div class="card-custom mt-5 p-5 text-center" style="background:linear-gradient(135deg,#f8faff 0%,#eff6ff 100%); border:1px solid #dbeafe;">
+    <h3 class="fw-bold mb-2">Ready to Start Learning?</h3>
+    <p class="text-muted mb-4 mx-auto" style="max-width:460px;">
+        Register as a student to enroll in courses, track progress, and download your certificates & internship letters.
+    </p>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'student_register' %}" class="btn btn-primary btn-custom rounded-pill px-5 me-3">
+        <i class="fa-solid fa-user-plus me-2"></i>Join as Student
+    </a>
+    <a href="{% url 'instructor_list' %}" class="btn btn-outline-secondary btn-custom rounded-pill px-4">
+        <i class="fa-solid fa-chalkboard-user me-2"></i>Meet Instructors
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let activeCat = 'all';
+
+function catFilter(btn, cat) {
+    document.querySelectorAll('#heroChips .cat-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = cat;
+    applyCourseFilter();
+}
+
+function applyCourseFilter() {
+    const q    = document.getElementById('courseSearch').value.toLowerCase();
+    const cols = document.querySelectorAll('#courseGrid .course-col');
+    let visible = 0;
+
+    cols.forEach(col => {
+        const cat   = col.dataset.cat;
+        const title = col.dataset.title;
+        const desc  = col.dataset.desc;
+        const haystack = title + ' ' + desc + ' ' + cat.toLowerCase();
+
+        const matchCat    = activeCat === 'all' || cat === activeCat;
+        const matchSearch = q === '' || haystack.includes(q);
+
+        if (matchCat && matchSearch) { col.style.display = ''; visible++; }
+        else { col.style.display = 'none'; }
+    });
+
+    document.getElementById('visibleCount').textContent = visible;
+    document.getElementById('noResults').classList.toggle('d-none', visible > 0);
+}
+</script>
+{% endblock %}

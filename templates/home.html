@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}WebCos LMS - Internship, Courses & Workshops{% endblock %}
+{% block page_title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm position-relative overflow-hidden card-custom">
+    <div class="row align-items-center py-5">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-3">Accelerate Your Tech Journey</span>
+            <h1 class="display-4 fw-extrabold text-slate-900 mb-3" style="font-weight:800;">Master the Tech Skills for Tomorrow's Careers</h1>
+            <p class="lead text-secondary mb-4">Explore high-impact courses, get certified, attend live workshops, and secure premium internship roles with top organizations. All in one place.</p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'course_list' %}" class="btn btn-primary btn-custom shadow"><i class="fa-solid fa-graduation-cap me-2"></i> Explore Courses</a>
+                <a href="{% url 'workshop_list' %}" class="btn btn-outline-secondary btn-custom"><i class="fa-solid fa-circle-play me-2"></i> View Workshops</a>
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+            <img src="/static/logo.webp" class="img-fluid rounded-4 shadow-lg" alt="WebCos LMS Banner" onerror="this.src='https://placehold.co/600x400/0d6efd/ffffff?text=WebCos+LMS'">
+        </div>
+    </div>
+</div>
+
+<!-- Key Highlights / Stats -->
+<div class="row mb-5 text-center">
+    <div class="col-md-3">
+        <div class="card-custom p-4 bg-white mb-3">
+            <h2 class="text-primary font-weight-bold">5+</h2>
+            <p class="text-muted mb-0">Professional Courses</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom p-4 bg-white mb-3">
+            <h2 class="text-success font-weight-bold">100%</h2>
+            <p class="text-muted mb-0">Practical Training</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom p-4 bg-white mb-3">
+            <h2 class="text-warning font-weight-bold">Verified</h2>
+            <p class="text-muted mb-0">Internship Letters</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-custom p-4 bg-white mb-3">
+            <h2 class="text-danger font-weight-bold">Live</h2>
+            <p class="text-muted mb-0">Expert Workshops</p>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Courses Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0">Featured Courses</h2>
+            <p class="text-muted">High-quality training programs curated by experts</p>
+        </div>
+        <a href="{% url 'course_list' %}" class="btn btn-link text-decoration-none">View All <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row">
+        {% for course in courses %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card card-custom h-100">
+                    {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-primary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fa-solid fa-code fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-secondary mb-2 align-self-start">{{ course.get_category_display }}</span>
+                        <h5 class="card-title">{{ course.title }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ course.description|truncatewords:15 }}</p>
+                        <hr class="text-muted">
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            {% if course.instructor %}
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if course.instructor.photo %}
+                                        <img src="{{ course.instructor.photo.url }}" class="rounded-circle" width="32" height="32" alt="{{ course.instructor.name }}">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                    <span class="small text-secondary">{{ course.instructor.name }}</span>
+                                </div>
+                            {% endif %}
+                            <a href="{% url 'course_detail' course.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted text-center py-4">No courses available at the moment.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Featured Instructors Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0">Our Expert Instructors</h2>
+            <p class="text-muted">Learn from professionals active in the tech industry</p>
+        </div>
+    </div>
+    <div class="row">
+        {% for instructor in instructors %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card card-custom h-100 text-center p-4">
+                    {% if instructor.photo %}
+                        <img src="{{ instructor.photo.url }}" class="rounded-circle mx-auto mb-3" width="96" height="96" alt="{{ instructor.name }}" style="object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 96px; height: 96px;">
+                            <i class="fa-solid fa-chalkboard-user fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="card-title">{{ instructor.name }}</h5>
+                    <p class="text-primary small mb-2">{{ instructor.designation|default:"Senior Mentor" }}</p>
+                    <p class="card-text text-muted small">{{ instructor.bio|truncatewords:20 }}</p>
+                    <div class="mt-3 d-flex justify-content-center gap-3 text-secondary">
+                        {% if instructor.linkedin %}
+                            <a href="{{ instructor.linkedin }}" class="text-secondary hover-primary"><i class="fa-brands fa-linkedin fa-lg"></i></a>
+                        {% endif %}
+                        {% if instructor.github %}
+                            <a href="{{ instructor.github }}" class="text-secondary hover-primary"><i class="fa-brands fa-github fa-lg"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted text-center py-4">No instructors listed yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Upcoming Workshops Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0">Upcoming Workshops</h2>
+            <p class="text-muted">Live interactive masterclasses & coding bootcamps</p>
+        </div>
+        <a href="{% url 'workshop_list' %}" class="btn btn-link text-decoration-none">View All <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row">
+        {% for workshop in workshops %}
+            <div class="col-lg-6 mb-4">
+                <div class="card card-custom p-4 bg-white">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bg-primary-subtle text-primary p-3 rounded-3 text-center" style="min-width: 80px;">
+                            <h4 class="m-0 fw-bold">{{ workshop.starts_at|date:"d" }}</h4>
+                            <span class="small text-uppercase">{{ workshop.starts_at|date:"M" }}</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-1">{{ workshop.title }}</h5>
+                            <p class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i> {{ workshop.starts_at|date:"h:i A" }} ({{ workshop.duration_hours }} Hours)</p>
+                            <p class="card-text text-secondary mb-3">{{ workshop.description|truncatewords:25 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success">Seats left: {{ workshop.seats }}</span>
+                                <a href="{% url 'workshop_detail' workshop.id %}" class="btn btn-primary btn-sm rounded-pill px-3">Join Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted text-center py-4">No upcoming workshops scheduled.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Testimonials Section -->
+<div class="mb-5 py-5 bg-white rounded-3 shadow-sm card-custom">
+    <div class="text-center mb-5">
+        <h2>What Our Alumni Say</h2>
+        <p class="text-muted">Real stories from students who launched careers through our programs</p>
+    </div>
+    <div class="row px-5">
+        <div class="col-md-4 mb-3">
+            <div class="p-3 border rounded-3 bg-light">
+                <p class="fst-italic text-secondary">"The internship document workflow was smooth, and the Python+Django course changed my career path entirely."</p>
+                <h6 class="mb-1">Rahul Sharma</h6>
+                <span class="text-muted small">Software Engineer, TCS</span>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="p-3 border rounded-3 bg-light">
+                <p class="fst-italic text-secondary">"HR uploaded my completion letters instantly. I applied to 5 jobs with those verified documents and got selected!"</p>
+                <h6 class="mb-1">Sneha Patel</h6>
+                <span class="text-muted small">Frontend Developer, Wipro</span>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="p-3 border rounded-3 bg-light">
+                <p class="fst-italic text-secondary">"The live cyber security workshop gave me hands-on practical capture-the-flag training. High recommendations."</p>
+                <h6 class="mb-1">Amit Verma</h6>
+                <span class="text-muted small">Security Consultant, Infosys</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Section -->
+<div class="card card-custom bg-white p-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h2>Get in Touch with Us</h2>
+            <p class="text-secondary mb-4">Have questions about courses, certifications, or internship options? Drop us a message, and our team will get back to you shortly.</p>
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="bg-primary-subtle text-primary p-3 rounded-circle"><i class="fa-solid fa-envelope"></i></span>
+                    <span>support@webcos.in</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="bg-success-subtle text-success p-3 rounded-circle"><i class="fa-solid fa-phone"></i></span>
+                    <span>+91 98765 43210</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mt-4 mt-lg-0">
+            <form action="{% url 'contact' %}" method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Message</label>
+                    <textarea name="message" rows="4" class="form-control" placeholder="Write your message here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-custom w-100">Send Message</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
